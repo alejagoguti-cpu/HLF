@@ -51,6 +51,7 @@
       <button id="btnAerial">Aérea</button>
       <button id="btnEdificioCompleto" class="on">Edificio completo</button>
       <button id="btnPiso2" title="Ver remodelación Piso 2 en planta">Piso 2</button>
+      <button id="btnInterior" class="cta-interior" title="Recorrido interior del Piso 2 (habitaciones 214–225)">Entrar al Piso 2</button>
     </div>
     <span class="sep" aria-hidden="true"></span>
     <div class="group" role="group" aria-label="Recorrido">
@@ -58,6 +59,11 @@
       <button id="btnOrbit" title="Giro automático de 360°">Giro 360°</button>
     </div>
   </nav>
+
+  <div id="interior" hidden>
+    <button id="interiorCerrar" title="Volver al edificio">← Volver al edificio</button>
+    <div id="interiorCarga">Cargando el recorrido del Piso 2…</div>
+  </div>
 
   <div id="loading">
     <div class="inner">

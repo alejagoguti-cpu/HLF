@@ -707,3 +707,33 @@ function tick(): void {
 requestAnimationFrame(tick);
 
 addEventListener('resize', applyQuality);
+
+
+// ---------- RECORRIDO INTERIOR DEL PISO 2 (github.io/hlf-piso2) dentro del sitio ----------
+// Se carga solo al pedirlo y, mientras está abierto, el 3D de Cesium se pausa para dejarle toda la GPU al recorrido.
+const PISO2_URL = 'https://alejagoguti-cpu.github.io/hlf-piso2/';
+const interior = document.getElementById('interior');
+function abrirInterior(): void {
+  if (!interior || !interior.hidden) return;
+  stopOrbit();
+  if (cam.isWalking) cam.exitWalk();
+  const fr = document.createElement('iframe');
+  fr.src = PISO2_URL; fr.title = 'Recorrido Piso 2'; fr.allow = 'fullscreen; xr-spatial-tracking'; fr.setAttribute('allowfullscreen', '');
+  fr.addEventListener('load', () => document.getElementById('interiorCarga')?.remove());
+  interior.appendChild(fr); interior.hidden = false;
+  viewer.useDefaultRenderLoop = false; // pausa Cesium
+  history.pushState({ interior: 1 }, '', '#piso2');
+}
+function cerrarInterior(): void {
+  if (!interior || interior.hidden) return;
+  interior.querySelector('iframe')?.remove(); // libera memoria y GPU del recorrido
+  if (!document.getElementById('interiorCarga')) { const c = document.createElement('div'); c.id = 'interiorCarga'; c.textContent = 'Cargando el recorrido del Piso 2…'; interior.appendChild(c); }
+  interior.hidden = true;
+  viewer.useDefaultRenderLoop = true; // reanuda Cesium
+  if (location.hash === '#piso2') history.replaceState(null, '', location.pathname + location.search);
+}
+document.getElementById('btnInterior')?.addEventListener('click', abrirInterior);
+document.getElementById('interiorCerrar')?.addEventListener('click', cerrarInterior);
+addEventListener('popstate', () => { if (location.hash !== '#piso2') cerrarInterior(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarInterior(); });
+if (location.hash === '#piso2') setTimeout(abrirInterior, 1500);

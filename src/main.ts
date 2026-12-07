@@ -605,14 +605,16 @@ async function boot(): Promise<void> {
   site.startBackground();
   progress('Preparando el Hotel La Fontana...', 0.55);
   await initRevit();
-  progress('Cargando la ciudad y la vegetación...', 0.7);
-  await site.done;
-  progress('Cargando tráfico y parqueaderos...', 0.85);
-  trafico = await createTrafico(viewer, site.matrix);
-  if (trafico) await trafico.ready;
-  (window as unknown as { __ALL__?: boolean }).__ALL__ = true;
+  // se entra apenas está el hotel: la ciudad, la vegetación y el tráfico siguen cargando por detrás
+  const sitio = site;
+  void (async () => {
+    await sitio.done;
+    trafico = await createTrafico(viewer, sitio.matrix);
+    if (trafico) await trafico.ready;
+    (window as unknown as { __ALL__?: boolean }).__ALL__ = true;
+  })();
   progress('Renderizando...', 0.94);
-  await waitForSceneReady(12000);
+  await waitForSceneReady(4000);
   progress('Listo', 1);
   const entrar = $<HTMLButtonElement>('btnEntrar');
   if (entrar) {
